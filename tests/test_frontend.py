@@ -83,3 +83,42 @@ class LogoutRedirectTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "/")
         self.assertEqual(self.client.get("/api/accounts/me/").status_code, 401)
+
+
+class KossAuthTemplateTests(TestCase):
+    """templates/의 KOSS ROOM 로그인 화면이 allauth 화면에 적용되는지 확인합니다."""
+
+    def test_google_login_confirm_page_uses_koss_layout_and_keeps_csrf_post(self):
+        response = self.client.get("/accounts/google/login/")
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn("KOSS ROOM", html)
+        self.assertIn("국민대 Google 계정으로 계속", html)
+        self.assertIn('method="post"', html)
+        self.assertIn("csrfmiddlewaretoken", html)
+
+    def test_logout_confirm_page_uses_koss_layout(self):
+        user = get_user_model().objects.create_user(username="tpl", email="tpl@kookmin.ac.kr")
+        self.client.force_login(user, backend="allauth.account.auth_backends.AuthenticationBackend")
+        response = self.client.get("/accounts/logout/")
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn("KOSS ROOM", html)
+        self.assertIn("csrfmiddlewaretoken", html)
+
+
+class CommittedFrontendBuildTests(SimpleTestCase):
+    """저장소에 들어 있는 실제 프론트 빌드가 제공되는지 확인합니다."""
+
+    def test_committed_index_references_existing_assets(self):
+        import re
+
+        index = (settings.FRONTEND_DIST_DIR / "index.html").read_text(encoding="utf-8")
+        assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', index)
+        self.assertTrue(assets)
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'<div id="root">', b"".join(response.streaming_content))
+        for url in assets:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
