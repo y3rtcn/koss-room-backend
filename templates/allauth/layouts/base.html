@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>{% block head_title %}로그인{% endblock %} · KOSS ROOM</title>
+  {% include "koss/auth-style.html" %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <main class="koss-auth">
+    <a class="auth-brand" href="/" aria-label="KOSS ROOM 홈"><span class="auth-mark"><i></i><i></i><i></i><i></i></span><span>KOSS<small>ROOM</small></span></a>
+    <section class="auth-card">
+      <div class="auth-icon" aria-hidden="true">⌘</div>
+      <span class="auth-eyebrow">OUR LITTLE WORKSPACE</span>
+      {% if messages %}<div class="auth-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+      <div class="auth-content">{% block body %}{% block content %}{% endblock %}{% endblock %}</div>
+      <div class="auth-notice"><span aria-hidden="true">◈</span><p>학교 계정은 인증에만 사용해요.<br>예약과 채팅에는 직접 정한 공개 닉네임이 표시돼요.</p></div>
+    </section>
+    <a href="/" class="auth-back">동방 한눈에로 돌아가기</a>
+    <p class="auth-footer">함께 쓰는 공간, 함께 만드는 순간<br>KOSS ROOM</p>
+  </main>
+  {% block extra_body %}{% endblock %}
+</body>
+</html>

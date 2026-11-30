@@ -1,0 +1,15 @@
+{% extends "socialaccount/base_entrance.html" %}
+{% block head_title %}국민대 계정으로 로그인{% endblock %}
+{% block content %}
+  {% if process == "connect" %}
+    <h1>{{ provider.name }} 계정 연결</h1>
+    <p>현재 사용 중인 계정에 {{ provider.name }} 계정을 연결해요.</p>
+  {% else %}
+    <h1>동방에서, 함께 만나요</h1>
+    <p>국민대 Google 계정으로 시작해요.<br>로그인 후 나만의 닉네임을 정할 수 있어요.</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit"><span class="google-letter" aria-hidden="true">G</span>{% if process == "connect" %}{{ provider.name }} 계정 연결{% else %}국민대 Google 계정으로 계속{% endif %}</button>
+  </form>
+{% endblock %}
