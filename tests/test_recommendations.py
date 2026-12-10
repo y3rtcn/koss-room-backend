@@ -49,18 +49,19 @@ class RecommendationTests(TestCase):
             self.assertFalse(slot["recommended"])
             self.assertEqual(slot["history"]["sample_days"], 0)
 
-    def test_real_participants_deduplicated_and_cancelled_ignored(self):
+    def test_booked_groups_include_guests_and_cancelled_ignored(self):
         other = get_user_model().objects.create_user(username="other", email="other@kookmin.ac.kr")
         self.schedule(10, 11, [self.user])
         self.schedule(10, 12, [self.user, other])
         self.schedule(12, 13, [other], cancelled=True)
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(1):
             result = space_recommendations(self.space, datetime(2030, 1, 2).date())
         slots = result["recommendations"]
-        self.assertEqual(slots[10]["reservation_count"], 2)
-        self.assertEqual(slots[11]["reservation_count"], 2)
+        self.assertEqual(slots[10]["reservation_count"], 16)
+        self.assertEqual(slots[11]["reservation_count"], 8)
         self.assertEqual(slots[12]["reservation_count"], 0)
-        self.assertEqual(slots[10]["congestion_ratio"], 0.2)
+        self.assertEqual(slots[10]["congestion_ratio"], 1.6)
+        self.assertEqual(result["estimate_basis"], "reserved_group_count")
         self.assertFalse(slots[10]["recommended"])
 
     def test_invalid_inputs_and_inactive_space(self):
